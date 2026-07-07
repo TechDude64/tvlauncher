@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pi TV Home</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --tile-bg: #1a1d24;
+    --tile-bg-focus: #2b6cff;
+    --text: #e8eaf0;
+    --muted: #8a8f9c;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    overflow: hidden;
+  }
+  .clock {
+    position: absolute;
+    top: 24px;
+    right: 40px;
+    font-size: 22px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  .wrapper {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 40px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 28px;
+    max-width: 1100px;
+    width: 100%;
+  }
+  a.tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: var(--tile-bg);
+    border-radius: 18px;
+    padding: 36px 20px;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 20px;
+    font-weight: 500;
+    border: 3px solid transparent;
+    transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  a.tile:hover,
+  a.tile:focus {
+    background: var(--tile-bg-focus);
+    border-color: #ffffff;
+    transform: scale(1.06);
+    outline: none;
+  }
+  .icon {
+    font-size: 44px;
+    line-height: 1;
+  }
+  .hint {
+    margin-top: 48px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+</style>
+</head>
+<body>
+
+<div class="clock" id="clock"></div>
+
+<div class="wrapper">
+  <h1>Choose Something to Watch</h1>
+  <div class="grid" id="grid"></div>
+  <div class="hint">Use Tab / Arrow Keys + Enter, or click a tile</div>
+</div>
+
+<script>
+  // ---- EDIT THIS LIST to add, remove, or rename your tiles ----
+  const tiles = [
+    { name: "YouTube",   icon: "▶️", url: "https://www.youtube.com/tv" },
+    { name: "Netflix",   icon: "🅝", url: "https://www.netflix.com" },
+    { name: "Prime Video", icon: "🅟", url: "https://www.primevideo.com" },
+    { name: "Disney+",   icon: "✨", url: "https://www.disneyplus.com" },
+    { name: "Twitch",    icon: "🎮", url: "https://www.twitch.tv" },
+    { name: "Web Browser", icon: "🌐", url: "https://www.google.com" }
+  ];
+  // ---------------------------------------------------------------
+
+  const grid = document.getElementById("grid");
+  tiles.forEach(t => {
+    const a = document.createElement("a");
+    a.className = "tile";
+    a.href = t.url;
+    a.tabIndex = 0;
+    a.innerHTML = `<span class="icon">${t.icon}</span><span>${t.name}</span>`;
+    grid.appendChild(a);
+  });
+
+  // simple clock
+  function updateClock() {
+    const now = new Date();
+    document.getElementById("clock").textContent =
+      now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+  updateClock();
+  setInterval(updateClock, 1000 * 30);
+
+  // allow arrow-key navigation between tiles (left/right/up/down acts like Tab)
+  document.addEventListener("keydown", (e) => {
+    const focusable = Array.from(document.querySelectorAll(".tile"));
+    const idx = focusable.indexOf(document.activeElement);
+    if (["ArrowRight", "ArrowDown"].includes(e.key)) {
+      e.preventDefault();
+      focusable[(idx + 1) % focusable.length].focus();
+    } else if (["ArrowLeft", "ArrowUp"].includes(e.key)) {
+      e.preventDefault();
+      const prev = (idx - 1 + focusable.length) % focusable.length;
+      focusable[prev].focus();
+    } else if (e.key === "Enter" && document.activeElement.classList.contains("tile")) {
+      document.activeElement.click();
+    }
+  });
+
+  // focus first tile on load so remote/keyboard nav works immediately
+  window.addEventListener("load", () => {
+    const first = document.querySelector(".tile");
+    if (first) first.focus();
+  });
+</script>
+
+</body>
+</html>
